@@ -1,0 +1,154 @@
+{%- comment -%}
+  Product detail page
+{%- endcomment -%}
+
+{%- assign current_variant = product.selected_or_first_available_variant -%}
+
+<div class="product-layout">
+
+  {%- comment -%} IMAGE GALLERY {%- endcomment -%}
+  <div class="product-gallery">
+    {%- for image in product.images limit: 5 -%}
+      <div class="product-gallery__image">
+        <img
+          src="{{ image | image_url: width: 1200 }}"
+          alt="{{ image.alt | escape }}"
+          width="1200"
+          loading="{%- if forloop.first -%}eager{%- else -%}lazy{%- endif -%}"
+        >
+      </div>
+    {%- endfor -%}
+  </div>
+
+  {%- comment -%} PRODUCT INFO {%- endcomment -%}
+  <div class="product-info">
+    <h1 class="product-info__title">{{ product.title | upcase }}</h1>
+    <p class="product-info__price" id="product-price">
+      {{ current_variant.price | money }}
+    </p>
+
+    {%- form 'product', product, id: 'product-form', data-product-form: '' -%}
+      <input type="hidden" name="id" value="{{ current_variant.id }}" id="variant-id">
+
+      {%- comment -%} SIZE SELECTOR {%- endcomment -%}
+      {%- unless product.has_only_default_variant -%}
+        {%- for option in product.options_with_values -%}
+          <label class="product-form__label">{{ option.name | upcase }}</label>
+          <div class="size-grid">
+            {%- for value in option.values -%}
+              {%- assign variant_available = false -%}
+              {%- for variant in product.variants -%}
+                {%- if variant.option1 == value or variant.option2 == value or variant.option3 == value -%}
+                  {%- if variant.available -%}
+                    {%- assign variant_available = true -%}
+                  {%- endif -%}
+                {%- endif -%}
+              {%- endfor -%}
+              <label class="size-btn{%- unless variant_available %} sold-out{%- endunless -%}">
+                <input
+                  type="radio"
+                  name="options[{{ option.name | escape }}]"
+                  value="{{ value | escape }}"
+                  {%- if option.selected_value == value %} checked{%- endif -%}
+                  {%- unless variant_available %} disabled{%- endunless -%}
+                  style="display:none"
+                >
+                {{ value }}
+              </label>
+            {%- endfor -%}
+          </div>
+        {%- endfor -%}
+      {%- endunless -%}
+
+      {%- comment -%} ADD TO CART {%- endcomment -%}
+      <button
+        type="submit"
+        name="add"
+        class="btn-atc"
+        {%- unless current_variant.available %} disabled{%- endunless -%}
+      >
+        {%- if current_variant.available -%}
+          ADD TO CART
+        {%- else -%}
+          SOLD OUT
+        {%- endif -%}
+      </button>
+
+    {%- endform -%}
+
+    {%- if product.description != blank -%}
+      <div class="product-info__description">
+        {{ product.description }}
+      </div>
+    {%- endif -%}
+  </div>
+
+</div>
+
+<script>
+  (function () {
+    const form = document.getElementById('product-form');
+    if (!form) return;
+
+    const variantInput = document.getElementById('variant-id');
+    const priceEl = document.getElementById('product-price');
+    const submitBtn = form.querySelector('[type="submit"]');
+    const radios = form.querySelectorAll('input[type="radio"]');
+
+    function getSelectedOptions() {
+      const selected = {};
+      radios.forEach((r) => {
+        if (r.checked) selected[r.name] = r.value;
+      });
+      return selected;
+    }
+
+    function findVariant(selected) {
+      return {{ product.variants | json }}.find((v) => {
+        return {{ product.options | json }}.every((opt, i) => {
+          const key = `options[${opt}]`;
+          return !selected[key] || v[`option${i + 1}`] === selected[key];
+        });
+      });
+    }
+
+    function updateSizeBtns() {
+      document.querySelectorAll('.size-btn').forEach((btn) => {
+        const input = btn.querySelector('input');
+        if (input && input.checked) {
+          btn.classList.add('selected');
+        } else {
+          btn.classList.remove('selected');
+        }
+      });
+    }
+
+    radios.forEach((radio) => {
+      radio.addEventListener('change', () => {
+        const opts = getSelectedOptions();
+        const variant = findVariant(opts);
+        if (variant) {
+          variantInput.value = variant.id;
+          if (priceEl) priceEl.textContent = new Intl.NumberFormat('en-EU', {
+            style: 'currency', currency: '{{ cart.currency.iso_code }}'
+          }).format(variant.price / 100);
+          submitBtn.disabled = !variant.available;
+          submitBtn.textContent = variant.available ? 'ADD TO CART' : 'SOLD OUT';
+        }
+        updateSizeBtns();
+      });
+    });
+
+    updateSizeBtns();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Product",
+  "settings": [],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

@@ -1,0 +1,73 @@
+{%- comment -%}
+  Homepage — shows all products from the selected collection
+{%- endcomment -%}
+
+{%- assign featured = section.settings.collection -%}
+{%- assign products_to_show = featured.products | default: collections.all.products -%}
+
+<div class="collection-products">
+  {%- for product in products_to_show limit: section.settings.products_count -%}
+    <a class="collection-product{% unless product.available %} sold-out{% endunless %}" href="{{ product.url }}">
+      <div class="collection-product__image-wrap">
+        {%- if product.featured_image -%}
+          <img
+            src="{{ product.featured_image | image_url: width: 600 }}"
+            alt="{{ product.featured_image.alt | escape }}"
+            width="600"
+            loading="{%- if forloop.index <= 3 -%}eager{%- else -%}lazy{%- endif -%}"
+          >
+        {%- endif -%}
+
+        {%- unless product.available -%}
+          <span class="collection-product__badge">SOLD OUT</span>
+        {%- endunless -%}
+      </div>
+
+      <div class="collection-product__info">
+        <span class="collection-product__title">{{ product.title | upcase }}</span>
+        <span class="collection-product__price">
+          {%- if product.price_varies -%}
+            From {{ product.price_min | money }}
+          {%- else -%}
+            {{ product.price | money }}
+          {%- endif -%}
+        </span>
+        {%- assign available_sizes = '' -%}
+        {%- for variant in product.variants -%}
+          {%- if variant.available -%}
+            {%- assign available_sizes = available_sizes | append: variant.title | append: '  ' -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if available_sizes != '' -%}
+          <span class="collection-product__sizes">{{ available_sizes | strip }}</span>
+        {%- endif -%}
+      </div>
+    </a>
+  {%- else -%}
+    <p style="color: var(--color-fg-muted); font-size: 0.7rem; letter-spacing: 0.1em; padding: 2rem 0;">
+      NO PRODUCTS FOUND.
+    </p>
+  {%- endfor -%}
+</div>
+
+{% schema %}
+{
+  "name": "Homepage",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection to display"
+    },
+    {
+      "type": "range",
+      "id": "products_count",
+      "min": 4,
+      "max": 48,
+      "step": 4,
+      "default": 24,
+      "label": "Number of products"
+    }
+  ]
+}
+{% endschema %}

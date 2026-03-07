@@ -1,0 +1,10 @@
+{
+  "sections": {
+    "lookbook": {
+      "type": "lookbook",
+      "blocks": {},
+      "block_order": []
+    }
+  },
+  "order": ["lookbook"]
+}

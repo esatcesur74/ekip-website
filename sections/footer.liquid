@@ -1,0 +1,132 @@
+<footer class="site-footer">
+  <div class="footer__top">
+    <nav class="footer__links">
+      <a href="/policies/shipping-policy">SHIPPING POLICY</a>
+      <a href="/policies/refund-policy">REFUND POLICY</a>
+      <a href="/policies/terms-of-service">TERMS</a>
+    </nav>
+
+    <a href="https://instagram.com/ekipeurope" class="footer__instagram" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+      </svg>
+    </a>
+  </div>
+
+  <div class="footer__bottom">
+    <div class="footer__left">
+      {%- form 'currency' -%}
+        <select name="currency" class="footer__currency-select">
+          {%- for currency in shop.enabled_currencies -%}
+            <option value="{{ currency.iso_code }}"{% if currency == cart.currency %} selected{% endif %}>
+              {{ currency.iso_code }} {{ currency.symbol }}
+            </option>
+          {%- endfor -%}
+        </select>
+      {%- endform -%}
+      <span class="footer__copy">&copy; {{ 'now' | date: '%Y' }}, {{ shop.name }}</span>
+    </div>
+
+    <div class="footer__payments">
+      {%- for type in shop.enabled_payment_types -%}
+        {{ type | payment_type_svg_tag: class: 'footer__payment-icon' }}
+      {%- endfor -%}
+    </div>
+  </div>
+</footer>
+
+{% stylesheet %}
+.site-footer {
+  border-top: 1px solid var(--color-border);
+  padding: var(--spacing-lg) 5vw;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.footer__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer__links {
+  display: flex;
+  gap: var(--spacing-lg);
+}
+
+.footer__links a {
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  color: var(--color-fg-muted);
+  text-transform: uppercase;
+  transition: color 0.2s ease;
+}
+
+.footer__links a:hover {
+  color: var(--color-fg);
+}
+
+.footer__instagram {
+  color: var(--color-fg-muted);
+  display: inline-flex;
+  transition: color 0.2s ease;
+}
+
+.footer__instagram:hover {
+  color: var(--color-fg);
+}
+
+.footer__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer__left {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.footer__copy {
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  color: var(--color-fg-muted);
+  text-transform: uppercase;
+}
+
+.footer__currency-select {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-fg-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+}
+
+.footer__payments {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.footer__payment-icon {
+  height: 22px;
+  width: auto;
+  opacity: 0.5;
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.footer",
+  "settings": []
+}
+{% endschema %}

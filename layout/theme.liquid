@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    {% render 'css-variables' %}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
+
+    {% render 'meta-tags' %}
+    {{ content_for_header }}
+  </head>
+
+  <body>
+    <div class="site-layout">
+
+      {%- comment -%} SIDEBAR {%- endcomment -%}
+      <aside class="sidebar">
+        <div class="sidebar__top">
+          <a class="sidebar__logo" href="{{ routes.root_url }}">
+            <img src="{{ 'logo.svg' | asset_url }}" alt="{{ shop.name }}" style="height: 28px; width: auto;">
+          </a>
+          <div class="sidebar__clock">
+            <span class="sidebar__clock-label">MOTHERLAND TIME</span>
+            <span class="sidebar__clock-time" id="motherland-clock"></span>
+          </div>
+        </div>
+
+        <script>
+          function updateClock() {
+            const el = document.getElementById('motherland-clock');
+            if (!el) return;
+            const now = new Date();
+            const d = now.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' });
+            const t = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            el.textContent = d + ' ' + t;
+          }
+          updateClock();
+          setInterval(updateClock, 1000);
+        </script>
+
+        <nav class="sidebar__nav">
+          <a
+            href="/collections/all"
+            class="sidebar__nav-link{% if request.path == '/collections/all' %} active{% endif %}"
+          >ALL</a>
+          <a
+            href="{{ routes.collections_url }}"
+            class="sidebar__nav-link{% if request.path == routes.collections_url %} active{% endif %}"
+          >COLLECTIONS</a>
+          <a
+            href="/pages/lookbook"
+            class="sidebar__nav-link{% if request.path contains 'lookbook' %} active{% endif %}"
+          >LOOKBOOK</a>
+        </nav>
+
+      </aside>
+
+      {%- comment -%} MAIN AREA {%- endcomment -%}
+      <div class="main-wrapper">
+        <header class="main-header">
+          <a href="{{ routes.search_url }}" class="main-header__link">SEARCH</a>
+          <a href="{{ routes.cart_url }}" class="main-header__link main-header__cart">
+            CART
+            {%- if cart.item_count > 0 -%}
+              <span class="cart-count">({{ cart.item_count }})</span>
+            {%- endif -%}
+          </a>
+        </header>
+
+        <main class="main-content">
+          {{ content_for_layout }}
+        </main>
+
+        {% sections 'footer-group' %}
+      </div>
+
+    </div>
+  </body>
+</html>
